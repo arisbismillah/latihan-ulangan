@@ -1,1 +1,113 @@
-
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kuis Basa Sunda</title>
+<style>
+:root{--bg:#0b1220;--panel:#121e31;--panel2:#182840;--text:#edf4ff;--muted:#a9bad2;--cyan:#53d8e8;--green:#54d69a;--red:#ff7b85}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(135deg,#09111e,#10243a);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh;padding:22px}
+.wrap{max-width:820px;margin:auto}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}.tag{color:var(--cyan);font-weight:800;letter-spacing:2px;font-size:.78rem}
+h1{font-size:clamp(1.8rem,5vw,2.7rem);margin:6px 0}.sub{color:var(--muted);line-height:1.55}
+.card{background:rgba(18,30,49,.96);border:1px solid #263b55;border-radius:20px;padding:clamp(18px,4vw,30px);box-shadow:0 18px 55px #0005}
+button{border:0;border-radius:12px;padding:13px 18px;font-weight:750;cursor:pointer;font-size:1rem}
+.primary{background:var(--cyan);color:#06202a}.secondary{background:#263b55;color:var(--text)}button:disabled{opacity:.4;cursor:not-allowed}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.stats{display:flex;gap:9px;flex-wrap:wrap;margin:18px 0}.pill{background:#20334b;color:#c8d8eb;padding:7px 11px;border-radius:30px;font-size:.85rem}
+.progress{height:8px;background:#263b55;border-radius:20px;overflow:hidden;margin:16px 0 24px}.bar{height:100%;background:var(--cyan);width:0%;transition:width .2s}
+.qnum{color:var(--cyan);font-weight:800;font-size:.9rem}.question{font-size:1.25rem;line-height:1.5;margin:10px 0 20px}
+.answers{display:grid;gap:10px}.answer{text-align:left;background:#1b2b42;color:var(--text);border:1px solid #314963;padding:15px;border-radius:13px;line-height:1.4}.answer:hover{border-color:var(--cyan)}.answer.selected{border:2px solid var(--cyan);background:#17394a}.answer.correct{border:2px solid var(--green);background:#15392f}.answer.wrong{border:2px solid var(--red);background:#40232e}
+.feedback{margin-top:15px;padding:13px;border-radius:12px;background:#20334b;color:var(--muted);line-height:1.5}.hidden{display:none!important}
+.small{font-size:.88rem;color:var(--muted)}.result{font-size:2.6rem;font-weight:850;color:var(--cyan)}.review-item{padding:14px 0;border-bottom:1px solid #2a3d54}.review-item:last-child{border:0}
+select{background:#20334b;color:var(--text);border:1px solid #3a526e;padding:10px;border-radius:10px}
+footer{text-align:center;color:#8094ad;font-size:.8rem;margin:18px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <div class="top"><div><div class="tag">LATIHAN UJIAN • BASA SUNDA</div><h1>Kuis Basa Sunda</h1><div class="sub">Materi biografi, prosa fiksi, fikmin, ringkesan novél, jeung kalimah aktif-pasif.</div></div><div class="pill">45 soal</div></div>
+ <section id="start" class="card">
+  <h2>Siap nguji pamahaman?</h2>
+  <p class="sub">Pilih jawaban yang paling tepat. Setelah menjawab, kamu bisa melihat pembahasan singkat. Soal akan diacak setiap kali kuis dimulai.</p>
+  <div class="stats"><span class="pill">Pilihan ganda</span><span class="pill">Skor otomatis</span><span class="pill">Pembahasan</span></div>
+  <label class="small" for="count">Jumlah soal</label><br>
+  <select id="count"><option value="15">15 soal</option><option value="30">30 soal</option><option value="45" selected>45 soal (semua)</option></select>
+  <div style="height:18px"></div><button class="primary" onclick="startQuiz()">Mulai kuis →</button>
+ </section>
+ <section id="quiz" class="card hidden">
+  <div class="row" style="justify-content:space-between"><span class="qnum" id="number"></span><span class="pill" id="category"></span></div>
+  <div class="progress"><div class="bar" id="bar"></div></div>
+  <div class="question" id="question"></div>
+  <div class="answers" id="answers"></div>
+  <div id="feedback" class="feedback hidden"></div>
+  <div class="row" style="justify-content:space-between;margin-top:20px"><span class="small" id="liveScore">Benar: 0</span><button class="primary" id="next" onclick="nextQuestion()" disabled>Berikutnya →</button></div>
+ </section>
+ <section id="result" class="card hidden">
+  <div class="tag">HASIL KUIS</div><h2>Kuis selesai!</h2><div class="result" id="score"></div><p class="sub" id="message"></p>
+  <div class="stats"><span class="pill" id="correctCount"></span><span class="pill" id="wrongCount"></span></div>
+  <div class="row"><button class="primary" onclick="showReview()">Lihat pembahasan</button><button class="secondary" onclick="location.reload()">Ulangi kuis</button></div>
+  <div id="review" class="hidden" style="margin-top:20px"></div>
+ </section>
+ <footer>Belajar saeutik-saeutik, nu penting ngarti. • Kuis latihan mandiri</footer>
+</div>
+<script>
+const bank = [
+{c:"Biografi • Pengertian",q:"Kecap biografi asalna tina basa Yunani, nyaéta bios jeung graphein. Naon hartina?",a:["Hirup jeung tulisan/gambaran","Carita jeung tokoh","Sajarah jeung tempat","Kahirupan jeung lalampahan"],k:0,e:"Bios hartina hirup, sedengkeun graphein hartina nulis atawa ngagambarkeun."},
+{c:"Biografi • Pengertian",q:"Naon anu dimaksud téks biografi?",a:["Carita rekaan ngeunaan mahluk imajinér","Riwayat hirup hiji jalma anu ditulis ku batur","Carita hirup anu ditulis ku dirina sorangan","Pedaran ngeunaan hiji tempat"],k:1,e:"Biografi nyaritakeun riwayat hirup tokoh sarta ditulis ku jalma séjén."},
+{c:"Biografi • Pengertian",q:"Bédana biografi jeung otobiografi nyaéta ...",a:["Biografi fiksi, otobiografi fakta","Biografi ditulis ku tokohna, otobiografi ku batur","Biografi ditulis ku batur, otobiografi ku dirina sorangan","Teu aya bédana"],k:2,e:"Biografi ditulis ku jalma séjén; otobiografi ditulis ku tokohna sorangan."},
+{c:"Biografi • Struktur",q:"Urutan struktur téks biografi anu ilahar nyaéta ...",a:["Orientasi–kajadian penting–reorientasi","Abstrak–orientasi–krisis","Téma–galur–amanat","Bubuka–konflik–dialog"],k:0,e:"Struktur biografi ilaharna diwangun ku orientasi, runtuyan kajadian penting, jeung reorientasi."},
+{c:"Biografi • Struktur",q:"Bagian orientasi dina biografi eusina ...",a:["Komentar panutup wungkul","Pangwanoh tokoh, idéntitas, jeung kasang tukangna","Puncak masalah tokoh","Daptar pustaka"],k:1,e:"Orientasi ngenalkeun tokoh, saperti ngaran, kalahiran, kulawarga, jeung kasang tukang."},
+{c:"Biografi • Struktur",q:"Naon fungsi bagian reorientasi?",a:["Ngenalkeun tokoh ti mimiti","Nyaritakeun konflik fiksi","Méré kacindekan atawa koméntar panulis ngeunaan tokoh","Nerangkeun latar tempat wungkul"],k:2,e:"Reorientasi mangrupa panutup anu eusina kacindekan atawa koméntar, sarta bisa ogé teu aya."},
+{c:"Biografi • Wanda",q:"Authorized biography nyaéta biografi anu ...",a:["Ditulis tanpa idin tokoh","Ditulis ku tokohna sorangan","Ditulis ku jalma séjén kalayan idin/persetujuan tokoh atawa kulawargana","Eusina salawasna fiksi"],k:2,e:"Authorized biography disusun kalayan otorisasi atawa idin ti tokoh/keluargana."},
+{c:"Biografi • Wanda",q:"Unauthorized biography nyaéta biografi anu ...",a:["Ditulis tanpa idin resmi ti tokohna","Ditulis ku tokohna sorangan","Ngan eusina prestasi","Pasti mangrupa novel"],k:0,e:"Unauthorized biography ditulis tanpa otorisasi ti tokoh anu dicaritakeun."},
+{c:"Biografi • Wanda",q:"Biografi singkat biasana ...",a:["Ngawincik sakabéh kajadian unggal poé","Nyaritakeun inti riwayat hirup tokoh sacara ringkes","Ngan eusina dialog","Teu nyebutkeun idéntitas tokoh"],k:1,e:"Biografi singkat nyokot informasi penting ngeunaan tokoh sacara padet."},
+{c:"Biografi • Ciri",q:"Ieu di handap anu kaasup ciri téks biografi nyaéta ...",a:["Eusina imajinasi sakabéhna","Ngagunakeun tokoh jeung kajadian nyata sarta runtut waktu","Teu merlukeun fakta","Salawasna maké sudut pandang jalma kahiji"],k:1,e:"Biografi dumasar kana fakta kahirupan tokoh, biasana disusun sacara kronologis."},
+{c:"Biografi • Unsur Basa",q:"Kecap sulur jalma katilu nyaéta ...",a:["Kuring","Urang","Manéhna","Maneh"],k:2,e:"Manéhna/anjeunna nuduhkeun jalma katilu."},
+{c:"Biografi • Unsur Basa",q:"Dina kalimah 'Dewi Sartika diajar jeung ngajar barudak', kecap panyambungna nyaéta ...",a:["Dewi Sartika","diajar","jeung","barudak"],k:2,e:"'Jeung' nyambungkeun dua kecap pagawéan."},
+{c:"Biografi • Unsur Basa",q:"Dina kalimah 'Ukar mingpin pagawéan di kantor', kecap pagawéanana nyaéta ...",a:["Ukar","mingpin","pagawéan","kantor"],k:1,e:"'Mingpin' nuduhkeun hiji pagawéan."},
+{c:"Biografi • Unsur Basa",q:"Dina kalimah 'Dewi téh wanoja anu pinter', kecap sipatna nyaéta ...",a:["Dewi","wanoja","anu","pinter"],k:3,e:"'Pinter' ngajelaskeun sipat hiji jalma."},
+{c:"Biografi • Unsur Basa",q:"Kecap 'anjeunna' dina kalimah 'anjeunna lahir di Ciamis' kaasup ...",a:["Kecap pagawéan","Kecap panyambung","Kecap sulur/acuan jalma katilu","Kecap sipat"],k:2,e:"'anjeunna' mangrupa kecap sulur jalma katilu anu ngarujuk kana tokoh."},
+{c:"Biografi • Kalimah Wawaran",q:"Ciri utama kalimah wawaran (déclaratif) nyaéta ...",a:["Méré paréntah","Nanyakeun hiji hal","Nepikeun béja atawa informasi","Ngébréhkeun panyaram"],k:2,e:"Kalimah wawaran dipaké pikeun nepikeun informasi sarta biasana ditungtungan ku titik."},
+{c:"Biografi • Eusi Téks",q:"Dumasar kana SK Présidén RI No. 252 Taun 1966, Raden Dewi Sartika ditetepkeun jadi Pahlawan Nasional tanggal ...",a:["1 Désémber 1966","17 Agustus 1945","10 Nopémber 1966","21 April 1966"],k:0,e:"SK Présidén No. 252 Taun 1966 ditanggalan 1 Désémber 1966."},
+{c:"Biografi • Eusi Téks",q:"Ir. R. H. Ukar Bratakusumah lahir di ...",a:["Bandung","Ciamis","Garut","Sumedang"],k:1,e:"Dumasar kana biografi tokoh Sunda, anjeunna lahir di Kampung Ciwahangan, Desa Baregbeg, Ciamis."},
+{c:"Kabeungharan Kecap",q:"Naon hartina kecap 'ngadegkeun' dina basa Indonesia?",a:["Menghancurkan","Mendirikan","Meninggalkan","Menghitung"],k:1,e:"'Ngadegkeun' hartina mendirikan atau membangun."},
+{c:"Kabeungharan Kecap",q:"Naon hartina kecap 'ngajénan'?",a:["Menghargai/menghormati","Menyembunyikan","Membandingkan","Membatalkan"],k:0,e:"'Ngajénan' hartina menghargai atau menghormati."},
+{c:"Kalimah Aktif jeung Pasif",q:"Mana kalimah pasif?",a:["Ibu maca buku.","Dewi ngadegkeun sakola.","Buku dibaca ku Ibu.","Ukar keur diajar."],k:2,e:"Kalimah pasif: jejerna dikenai tindakan; ciri Sunda antara lain rarangken di-."},
+{c:"Prosa Fiksi • Pengertian",q:"Naon anu dimaksud prosa fiksi?",a:["Tulisan ilmiah dumasar data","Karya sastra wangun lancaran anu eusina carita rékaan/imajinasi","Warta ngeunaan kajadian nyata","Pedaran ngeunaan hiji tokoh sajarah"],k:1,e:"Prosa fiksi nyaéta karya sastra wangun lancaran anu caritana hasil rékaan."},
+{c:"Prosa Fiksi • Wanda",q:"Carpon téh singgetan tina ...",a:["Carita pondok","Carita panjang","Carita pangalaman","Carita pintonan"],k:0,e:"Carpon nyaéta carita pondok."},
+{c:"Prosa Fiksi • Wanda",q:"Kumpulan carpon munggaran dina sastra Sunda nyaéta ...",a:["Carita Biasa","Dogdog Pangréwong","Papacangan","Hujan Munggaran"],k:1,e:"Dogdog Pangréwong karya G.S. medal taun 1930."},
+{c:"Prosa Fiksi • Wanda",q:"Kecap 'novél' asalna tina kecap Latin 'novus' anu hartina ...",a:["Lila","Anyar","Sedih","Panjang"],k:1,e:"Novus hartina anyar."},
+{c:"Prosa Fiksi • Wanda",q:"Saha pangarang novél Sunda munggaran 'Baruang ka Nu Ngarora'?",a:["G.S.","D.K. Ardiwinata","R.A.F.","Ahmad Bakri"],k:1,e:"D.K. Ardiwinata nulis Baruang ka Nu Ngarora, medal taun 1914."},
+{c:"Prosa Fiksi • Struktur",q:"Ieu di handap anu lain unsur intrinsik prosa fiksi nyaéta ...",a:["Téma","Palaku","Latar","Biaya produksi buku"],k:3,e:"Unsur intrinsik ngawengku téma, palaku, galur, latar, amanat, puseur sawangan, jeung gaya basa."},
+{c:"Prosa Fiksi • Struktur",q:"Naon anu dimaksud amanat dina carita?",a:["Tempat lumangsungna carita","Pesen atawa piwuruk anu hayang ditepikeun ku pangarang","Runtuyan kajadian","Jalma anu ngalalakon"],k:1,e:"Amanat nyaéta pesen atawa piwuruk anu bisa dicokot ku nu maca."},
+{c:"Prosa Fiksi • Sobat Apa",q:"Dina carpon 'Sobat Apa', téma anu kaciri kuat nyaéta ...",a:["Kaagamaan jeung kahirupan kulawarga","Balap mobil","Petualangan di laut","Persaingan dagang"],k:0,e:"Carpon ieu ngandung téma kaagamaan, hubungan kulawarga, jeung pasrah ka Gusti."},
+{c:"Prosa Fiksi • Sobat Apa",q:"Saha tokoh 'Apa' dina carpon 'Sobat Apa'?",a:["Babaturan sakola kuring","Bapa tina tokoh 'kuring'","Guru di sakola","Dokter di ICU"],k:1,e:"Apa nyaéta bapa dina kulawarga anu dicaritakeun."},
+{c:"Prosa Fiksi • Sobat Apa",q:"Mana di handap ieu anu kaasup latar tempat dina carpon 'Sobat Apa'?",a:["Imah, Wisma Atlét, jeung rohangan ICU","Sakola, pasar, jeung terminal","Basisir, gunung, jeung leuweung","Bandara, stasion, jeung bioskop"],k:0,e:"Latar tempat anu disebut dina bahan carpon nyaéta imah, Wisma Atlét, jeung rohangan ICU."},
+{c:"Prosa Fiksi • Struktur",q:"Galur maju nyaéta galur anu ...",a:["Mimitian ti ahir tuluy ka awal","Kajadianana dicaritakeun runtut ti awal ka ahir","Sok pindah-pindah waktu tanpa urutan","Ngan nyaritakeun mangsa katukang"],k:1,e:"Galur maju nyaritakeun kajadian sacara kronologis."},
+{c:"Prosa Fiksi • Struktur",q:"Klimaks dina galur nyaéta tahap nalika ...",a:["Carita kakara ngenalkeun tokoh","Konflik ngahontal puncak atawa paling tegang","Masalah geus réngsé","Carita ditutup ku amanat"],k:1,e:"Klimaks nyaéta puncak konflik dina carita."},
+{c:"Prosa Fiksi • Struktur",q:"Lamun carita maké kecap 'kuring' minangka nu nyaritakeun, puseur sawanganana nyaéta ...",a:["Jalma kahiji","Jalma kadua","Jalma katilu","Campuran tanpa narator"],k:0,e:"Kecap 'kuring/abdi' nuduhkeun puseur sawangan jalma kahiji."},
+{c:"Prosa Fiksi • Gaya Basa",q:"Personifikasi atawa mijalma nyaéta gaya basa anu ...",a:["Ngabandingkeun ku kecap siga","Méré sipat atawa kalakuan manusa ka barang/mahluk lain manusa","Ngulang kecap sababaraha kali","Ngagedé-gedékeun hiji hal"],k:1,e:"Personifikasi ngagambarkeun barang atawa alam siga bisa ngalakukeun kalakuan manusa."},
+{c:"Prosa Fiksi • Gaya Basa",q:"Ciri gaya basa simile nyaéta ...",a:["Ngagunakeun kecap pangbanding saperti siga, lir, ibarat","Méré sipat manusa ka barang","Ngagunakeun kecap anu sabalikna","Ngulang sora konsonan"],k:0,e:"Simile ngabandingkeun dua hal sacara langsung ku kecap pangbanding."},
+{c:"Fikmin",q:"Fikmin mangrupa singgetan tina ...",a:["Fiksi mini","Fiksi militer","Fiksi mimiti","Fiksi minor"],k:0,e:"Fikmin nyaéta fiksi mini, carita rékaan anu pondok pisan."},
+{c:"Fikmin",q:"Saha sastrawan anu ngadegkeun grup Fiksimini Basa Sunda di Facebook?",a:["Nazarudin Azhar","D.K. Ardiwinata","G.S.","Yus Rusyana"],k:0,e:"Nazarudin Azhar ngadegkeun grup Fiksimini Basa Sunda."},
+{c:"Ringkesan Novél",q:"Naon tujuan nyieun ringkesan novél?",a:["Ngarobah sakabéh tokoh jeung galur","Nyaritakeun deui inti carita sacara singget tanpa ngaleungitkeun hal penting","Nambahan carita anyar","Nyalin sakabéh eusi novél"],k:1,e:"Ringkesan nyokot inti carita sangkan eusi novél kaharti sacara singget."},
+{c:"Ringkesan Novél",q:"Novél Sunda 'Demung Janggala' diterbitkeun ku ...",a:["Balé Pustaka","VC Geger Sunten","Giri Mukti Pusaka","Pustaka Jaya"],k:1,e:"Dumasar kana katerangan pangarangna, Demung Janggala medal ku VC Geger Sunten taun 1993."},
+{c:"Kalimah Aktif jeung Pasif",q:"Kalimah aktif 'Siti maca buku' lamun dirobah jadi pasif nyaéta ...",a:["Buku maca Siti.","Buku dibaca ku Siti.","Siti dibaca ku buku.","Maca buku ku Siti."],k:1,e:"Objék 'buku' jadi jejer, kecap pagawéan robah jadi 'dibaca'."},
+{c:"Kalimah Aktif jeung Pasif",q:"Robah jadi kalimah pasif: 'Bapa ngawangun imah.'",a:["Imah diwangun ku Bapa.","Bapa diwangun ku imah.","Imah ngawangun Bapa.","Ngawangun imah ku Bapa."],k:0,e:"Objék 'imah' jadi jejer, sedengkeun 'ngawangun' robah jadi 'diwangun'."},
+{c:"Biografi • Unsur Basa",q:"Dina kalimah 'Anjeunna rajin maca buku', kecap 'rajin' kaasup ...",a:["Kecap sipat","Kecap panyambung","Kecap sulur","Kecap pagawéan"],k:0,e:"'Rajin' ngajelaskeun sipat atawa kabiasaan tokoh."},
+{c:"Prosa Fiksi • Struktur",q:"Unsur latar dina carita ngawengku ...",a:["Tempat, waktu, jeung suasana","Tokoh, pangarang, jeung penerbit","Judul, sampul, jeung harga","Amanat, diksi, jeung éjahan"],k:0,e:"Latar ngawengku tempat, waktu, jeung suasana lumangsungna kajadian."},
+{c:"Biografi • Struktur",q:"Bagian anu nyaritakeun runtuyan kajadian penting dina kahirupan tokoh nyaéta ...",a:["Orientasi","Kajadian penting/peristiwa","Reorientasi","Judul"],k:1,e:"Sanggeus orientasi, biografi ngajelaskeun kajadian penting dina kahirupan tokoh."},
+{c:"Fikmin",q:"Dina pangajaran fiksimini, angka anu mindeng dipaké minangka patokan panjangna carita nyaéta ...",a:["Kira-kira 150 kecap","2.000 kecap","10.000 kecap","50 kaca"],k:0,e:"Fiksimini dipikawanoh minangka carita superpondok; dina sababaraha bahan ajar dipaké patokan 150 kecap. Turutan patokan anu dipaké ku guru di kelas."}
+];
+let questions=[], index=0, correct=0, chosen=[], locked=false;
+const $=id=>document.getElementById(id);
+function shuffle(arr){let a=[...arr];for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function startQuiz(){let n=Number($("count").value);questions=shuffle(bank).slice(0,n);index=0;correct=0;chosen=[];$("start").classList.add("hidden");$("result").classList.add("hidden");$("quiz").classList.remove("hidden");render();}
+function render(){locked=false;let q=questions[index];$("number").textContent=`SOAL ${index+1} / ${questions.length}`;$("category").textContent=q.c;$("question").textContent=q.q;$("bar").style.width=`${index/questions.length*100}%`;$("feedback").classList.add("hidden");$("next").disabled=true;$("next").textContent=index===questions.length-1?"Lihat hasil →":"Berikutnya →";$("liveScore").textContent=`Benar: ${correct}`;$("answers").innerHTML="";
+q.a.forEach((v,i)=>{let b=document.createElement("button");b.className="answer";b.textContent=String.fromCharCode(65+i)+". "+v;b.onclick=()=>answer(i);$("answers").appendChild(b);});}
+function answer(i){if(locked)return;locked=true;let q=questions[index], buttons=[...$("answers").children];buttons.forEach((b,j)=>{b.disabled=true;if(j===q.k)b.classList.add("correct");if(j===i&&i!==q.k)b.classList.add("wrong");});let ok=i===q.k;if(ok)correct++;chosen.push({pick:i,ok});$("feedback").classList.remove("hidden");$("feedback").innerHTML=(ok?"<b style='color:var(--green)'>Leres! ✓</b> ":"<b style='color:var(--red)'>Can leres ✗</b> ")+q.e;$("liveScore").textContent=`Benar: ${correct}`;$("next").disabled=false;}
+function nextQuestion(){if(index<questions.length-1){index++;render();}else finish();}
+function finish(){$("quiz").classList.add("hidden");$("result").classList.remove("hidden");let pct=Math.round(correct/questions.length*100);$("score").textContent=pct+"%";$("correctCount").textContent=`Benar: ${correct}`;$("wrongCount").textContent=`Salah: ${questions.length-correct}`;$("message").textContent=pct>=85?"Hebat! Pamahaman anjeun geus kuat. Terus latihan!":pct>=65?"Hadé! Tinggal kuatkeun deui materi anu can apal.":"Ulah pundung. Baca deui pembahasan, tuluy cobian deui."; $("review").classList.add("hidden");}
+function showReview(){let box=$("review");box.classList.remove("hidden");box.innerHTML="<h3>Pembahasan jawaban</h3>"+questions.map((q,i)=>{let r=chosen[i];return `<div class="review-item"><b>${i+1}. ${q.q}</b><p class="small">Jawaban benar: <span style="color:var(--green)">${q.a[q.k]}</span><br>Jawaban kamu: ${r?q.a[r.pick]:"-"} ${r&&r.ok?"✓":"✗"}</p><p class="small">${q.e}</p></div>`}).join("");}
+</script>
+</body>
+</html>
